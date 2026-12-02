@@ -29,7 +29,7 @@ public class PositionSubsystem implements Subsystem, TelemetrySource {
                 pinpointHardware == null ? null : pinpointHardware.pinpoint;
         double pHeading = pinpointHardware == null ? 0.0 : pinpointHardware.getHeading();
         if (imu != null && pinpoint != null) {
-            return iHeading;
+            return pHeading;
         }
         return imu != null ? iHeading : pHeading;
     }

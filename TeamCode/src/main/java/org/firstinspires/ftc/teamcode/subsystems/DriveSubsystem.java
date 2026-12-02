@@ -77,18 +77,11 @@ public class DriveSubsystem implements Subsystem, TelemetrySource {
 	 * Returns powers ordered as: frontLeft, frontRight, backLeft, backRight.
 	 */
 	public double[] calculateWheelPowers(double dx, double dy, double rx, double headingRadians) {
-		double x;
-		double y;
-		if (Constants.Drive.FIELD_CENTRIC_ENABLED) {
-			double correctedHeading = headingRadians + Constants.Drive.HEADING_OFFSET_RADIANS;
-			double cos = Math.cos(correctedHeading);
-			double sin = Math.sin(correctedHeading);
-			x = dx * cos + dy * sin;
-			y = dy * cos - dx * sin;
-		} else {
-			x = dx;
-			y = dy;
-		}
+		double correctedHeading = headingRadians + Constants.Drive.HEADING_OFFSET_RADIANS;
+		double cos = Math.cos(correctedHeading);
+		double sin = Math.sin(correctedHeading);
+		double x = dx * cos - dy * sin;
+		double y = dy * cos + dx * sin;
 
 		double denominator = Math.max(Math.abs(y) + Math.abs(x) + Math.abs(rx), 1.0);
 		double frontLeft = (y + x + rx) / denominator;
