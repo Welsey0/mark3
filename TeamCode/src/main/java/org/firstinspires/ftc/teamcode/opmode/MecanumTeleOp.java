@@ -13,11 +13,11 @@ import org.firstinspires.ftc.teamcode.robot.RobotContext;
 public class MecanumTeleOp extends OpMode {
     private RobotContext robot;
     private final GamepadInput.AnalogBinding strafe = GamepadInput.axis(
-            GamepadInput.StickAxis.RIGHT_X);
+            GamepadInput.StickAxis.LEFT_X);
     private final GamepadInput.AnalogBinding forward = GamepadInput.axis(
             GamepadInput.StickAxis.LEFT_Y);
     private final GamepadInput.AnalogBinding turn = GamepadInput.axis(
-            GamepadInput.StickAxis.LEFT_X);
+            GamepadInput.StickAxis.RIGHT_X);
     private final GamepadInput.AnalogBinding shooterTop = GamepadInput.trigger(
             GamepadInput.Trigger.RIGHT);
     private final GamepadInput.AnalogBinding shooterBottom = GamepadInput.trigger(
@@ -46,7 +46,7 @@ public class MecanumTeleOp extends OpMode {
             double bottom = shooterBottom.value(gamepad1) * Constants.Shooter.INPUT_SIGN;
             boolean slowModeActive = slowMode.active(gamepad1);
 
-            if (gamepad1.aWasPressed()) {
+            if (gamepad1.bWasReleased()) {
                 robot.intake().toggleIntake();
             }
 

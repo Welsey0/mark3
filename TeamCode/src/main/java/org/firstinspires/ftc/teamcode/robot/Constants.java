@@ -24,8 +24,8 @@ public final class Constants {
         public static final double SLOW_MODE_SCALE = 0.35;
         public static final double JOYSTICK_DEADZONE = 0.05;
         public static final double FORWARD_INPUT_SIGN = -1.0;
-        public static final double STRAFE_INPUT_SIGN = -1.0;
-        public static final double TURN_INPUT_SIGN = -1.0;
+        public static final double STRAFE_INPUT_SIGN = 1.0;
+        public static final double TURN_INPUT_SIGN = 1.0;
         public static final boolean FIELD_CENTRIC_ENABLED = false;
         public static final double HEADING_OFFSET_RADIANS = 0.0;
         public static final boolean ZERO_POWER_BRAKE = true;
@@ -82,7 +82,7 @@ public final class Constants {
 
     public static final class Intake {
         public static final String MOTOR = "intake";
-        public static final boolean MOTOR_REVERSED = false;
+        public static final boolean MOTOR_REVERSED = true;
         public static final boolean ZERO_POWER_BRAKE = false;
         public static final double INTAKE_MOTOR_POWER = 1;
     }

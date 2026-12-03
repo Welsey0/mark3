@@ -38,9 +38,9 @@ public class DriveSubsystem implements Subsystem, TelemetrySource {
 	/**
 	 * Drive with explicit heading compensation (field-centric when heading != 0).
 	 *
-	 * @param dx strafe command (+ left), from left stick x in Mark 2
-	 * @param dy forward command (+ forward), from -left stick y in Mark 2
-	 * @param rx rotation command (+ clockwise), from -right stick x in Mark 2
+	 * @param dx strafe command (+ right), from left stick x
+	 * @param dy forward command (+ forward), from -left stick y
+	 * @param rx rotation command (+ clockwise), from right stick x
 	 * @param headingRadians current robot heading in radians
 	 *
 	 * Values expected in -1..1 range. Will be clipped automatically.
