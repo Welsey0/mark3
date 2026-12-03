@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import org.firstinspires.ftc.teamcode.robot.Constants;
 import org.firstinspires.ftc.teamcode.robot.RobotContext;
 import org.firstinspires.ftc.teamcode.subsystems.AutoDriveSubsystem;
+import org.firstinspires.ftc.teamcode.supersystems.AutonomousSupersystem;
 
 /**
  * Demonstration OpMode implementing basic mecanum drive.
@@ -28,6 +29,8 @@ public class Autonymous extends OpMode {
 
     private AutoState State = AutoState.gotopollinone;
 
+    private AutonomousSupersystem auto;
+
     @Override
     public void init() {
         robot = RobotContext.builder(hardwareMap, telemetry)
@@ -37,6 +40,8 @@ public class Autonymous extends OpMode {
                 .withAutoDrive()
                 .build();
         robot.init();
+        auto = new AutonomousSupersystem(robot);
+
     }
 
     @Override

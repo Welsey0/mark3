@@ -7,6 +7,8 @@ import org.firstinspires.ftc.teamcode.framework.Subsystem;
 import org.firstinspires.ftc.teamcode.framework.TelemetrySource;
 import org.firstinspires.ftc.teamcode.framework.RobotInitializationException;
 
+import java.lang.reflect.Array;
+
 /**
  * Owns only autonomous drive/path following. Step selection and routine
  * orchestration belong in the opmode or an autonomous supersystem.
@@ -20,7 +22,7 @@ public final class AutoDriveSubsystem implements Subsystem, TelemetrySource {
     private final PositionSubsystem position;
     private final PIDController xController = new PIDController(0.005, 0, 0.001);
     private final PIDController yController = new PIDController(0.005, 0, 0.001);
-    private final PIDController headingController = new PIDController(0.005, 0, 0.001);
+    private final PIDController headingController = new PIDController(0.8, 0, 0.05);
     private final ElapsedTime timer = new ElapsedTime();
     private Path path;
     private MotionProfile profile;
@@ -68,7 +70,7 @@ public final class AutoDriveSubsystem implements Subsystem, TelemetrySource {
     double fb;
     double lr;
     double r;
-    private void updatePath() {
+    private double[] updatePath() {
         MotionProfile.State target = profile.calculate(path.length(), timer.seconds());
         double x = position.getX();
         double y = position.getY();
@@ -78,7 +80,7 @@ public final class AutoDriveSubsystem implements Subsystem, TelemetrySource {
             drive.stop();
             followingPath = false;
             complete = true;
-            return;
+            return null;
         }
         double parameter = path.parameterAt(target.position);
         Point targetPoint = path.positionAt(parameter);
@@ -89,9 +91,9 @@ public final class AutoDriveSubsystem implements Subsystem, TelemetrySource {
                 + xController.calculate(x, targetPoint.x));
         lr = (Math.sin(angle) * target.velocity * FEED_FORWARD
                 + yController.calculate(y, targetPoint.y));
-        r = -headingController.calculate(heading, heading + headingError);
+        r = headingController.calculate(heading, heading + headingError);
 
-        drive.driveWithHeading(lr, fb, r, heading);
+        return (new double[]{lr, fb, r});
     }
 
     public boolean isFinished() {

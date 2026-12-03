@@ -18,6 +18,7 @@ public class PinpointHardware implements Hardware {
             pinpoint.setOffsets(Constants.Sensors.PINPOINT_X_OFFSET, Constants.Sensors.PINPOINT_Y_OFFSET, DistanceUnit.MM);
             pinpoint.setEncoderResolution(Constants.Sensors.PINPOINT_ENCODER_RESOLUTION);
             pinpoint.setEncoderDirections(Constants.Sensors.PINPOINT_X_ENCODER_DIRECTION, Constants.Sensors.PINPOINT_Y_ENCODER_DIRECTION);
+            pinpoint.resetPosAndIMU();
         } catch (RuntimeException exception) {
             pinpoint = null;
             throw new RobotInitializationException(

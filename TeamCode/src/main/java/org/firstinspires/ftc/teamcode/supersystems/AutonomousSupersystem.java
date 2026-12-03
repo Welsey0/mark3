@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.supersystems;
 
 import org.firstinspires.ftc.teamcode.framework.Supersystem;
 import org.firstinspires.ftc.teamcode.framework.RobotInitializationException;
+import org.firstinspires.ftc.teamcode.robot.RobotContext;
 import org.firstinspires.ftc.teamcode.subsystems.AutoDriveSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.DriveSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.PositionSubsystem;
@@ -12,28 +13,16 @@ import org.firstinspires.ftc.teamcode.subsystems.ShooterSubsystem;
  * when to call these methods; this class only coordinates selected subsystems.
  */
 public final class AutonomousSupersystem implements Supersystem {
-    private final AutoDriveSubsystem drive;
-    private final DriveSubsystem drivetrain;
-    private final PositionSubsystem position;
-    private final ShooterSubsystem shooter;
 
-    public AutonomousSupersystem(AutoDriveSubsystem drive,
-                                 DriveSubsystem drivetrain,
-                                 PositionSubsystem position,
-                                 ShooterSubsystem shooter) {
-        if (drive == null || drivetrain == null || position == null) {
-            throw new RobotInitializationException(
-                    "AutonomousSupersystem",
-                    "autonomous drive, drivetrain, and position are required");
-        }
-        this.drive = drive;
-        this.drivetrain = drivetrain;
-        this.position = position;
-        this.shooter = shooter;
+    private RobotContext robot;
+
+    public AutonomousSupersystem(RobotContext robotcontext){
+        robot = robotcontext;
     }
 
+
     public AutoDriveSubsystem drive() {
-        return drive;
+        return robot;
     }
 
     public DriveSubsystem drivetrain() {
@@ -49,12 +38,7 @@ public final class AutonomousSupersystem implements Supersystem {
     }
 
     public void stopAll() {
-        if (drivetrain != null) {
-            drivetrain.stop();
-        }
-        if (shooter != null) {
-            shooter.stop();
-        }
+        robot.stop();
     }
 
     @Override

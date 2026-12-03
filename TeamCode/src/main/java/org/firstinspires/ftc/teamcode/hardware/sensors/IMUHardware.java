@@ -19,6 +19,7 @@ public class IMUHardware implements Hardware {
                     Constants.Sensors.HUB_ORIENTATION
             );
             imu.initialize(IMUparameters);
+            imu.resetYaw();
         } catch (RuntimeException exception) {
             imu = null;
             throw new RobotInitializationException(

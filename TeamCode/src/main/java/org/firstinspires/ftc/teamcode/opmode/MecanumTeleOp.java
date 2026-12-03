@@ -54,7 +54,7 @@ public class MecanumTeleOp extends OpMode {
                     dx * Constants.Drive.TELEOP_POWER_SCALE,
                     dy * Constants.Drive.TELEOP_POWER_SCALE,
                     rx * Constants.Drive.ROTATION_POWER_SCALE,
-                    robot.position().getHeading(),
+                    Constants.Drive.FIELD_CENTRIC_ENABLED ? robot.position().getHeading() : 0,
                     slowModeActive
             );
             robot.shooter().setPower(
