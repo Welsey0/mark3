@@ -24,15 +24,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class RobotContext {
-    private final List<Subsystem> subsystems;
-    private final TelemetrySubsystem telemetrySubsystem;
-    private final DriveSubsystem drive;
-    private final PositionSubsystem position;
-    private final ShooterSubsystem shooter;
-    private final IntakeSubsystem intake;
-    private final AutoDriveSubsystem autonomous;
-    private final TurretSubsystem turret;
-    private final List<Supersystem> supersystems;
+    public final List<Subsystem> subsystems;
+    public final TelemetrySubsystem telemetrySubsystem;
+    public final DriveSubsystem drive;
+    public final PositionSubsystem position;
+    public final ShooterSubsystem shooter;
+    public final IntakeSubsystem intake;
+    public final AutoDriveSubsystem autonomous;
+    public final TurretSubsystem turret;
+    public final List<Supersystem> supersystems;
 
     private RobotContext(Builder builder) {
         this.subsystems = new ArrayList<>(builder.subsystems);
@@ -184,8 +184,7 @@ public final class RobotContext {
 
         public Builder withAutonomousSupersystem() {
             requireDependency(autodrive, "AutonomousSupersystem", "AutoDriveSubsystem");
-            supersystems.add(new AutonomousSupersystem(
-                    autodrive, drive, position, shooter));
+            supersystems.add(new AutonomousSupersystem(robot));
             return this;
         }
 
