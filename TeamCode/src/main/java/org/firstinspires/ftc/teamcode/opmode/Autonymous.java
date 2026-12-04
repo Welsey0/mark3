@@ -42,12 +42,14 @@ public class Autonymous extends OpMode {
 
         if (robot == null) {return;}
 
+        auto.makeDecisions();
+
         switch (State) {
             case one:
                 // go to point a
                 auto.target = pointa;
                 auto.timeForTask = -1;
-                auto.makeDecisions();
+                auto.dfActive = new String[] { "timeToTask", "deadline" };
                 auto.drive();
             break;
 
@@ -55,7 +57,7 @@ public class Autonymous extends OpMode {
                 //go to point b
                 auto.target = pointb;
                 auto.timeForTask = -1;
-                auto.makeDecisions();
+                auto.dfActive = new String[] { "timeToTask", "deadline" };
                 auto.drive();
             break;
 
