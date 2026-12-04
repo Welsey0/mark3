@@ -3,6 +3,9 @@ package org.firstinspires.ftc.teamcode.opmode;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.teamcode.robot.Constants;
 import org.firstinspires.ftc.teamcode.robot.RobotContext;
 import org.firstinspires.ftc.teamcode.supersystems.AutonomousSupersystem;
@@ -17,12 +20,15 @@ public class Autonymous extends OpMode {
     public enum AutoState {
         one,
         two,
-        three
+        three,
     }
-
-    private AutoState State = AutoState.one;
-
+    public AutoState State = AutoState.one;
+    private AutoState LastState;
     private AutonomousSupersystem auto;
+    private void decision(AutonomousSupersystem.Decisions input) {
+        if (input == AutonomousSupersystem.Decisions.nothing) {
+        }
+    }
 
     @Override
     public void init() {
@@ -34,7 +40,6 @@ public class Autonymous extends OpMode {
                 .build();
         robot.init();
         auto = new AutonomousSupersystem(robot);
-
     }
 
     @Override
@@ -42,24 +47,28 @@ public class Autonymous extends OpMode {
 
         if (robot == null) {return;}
 
-        auto.makeDecisions();
-
         switch (State) {
             case one:
+                decision(auto.makeDecisions());
                 // go to point a
-                auto.target = pointa;
-                auto.timeForTask = -1;
-                auto.dfActive = new String[] { "timeToTask", "deadline" };
+                if (State != LastState) {
+                    // only runs the first time
+                    auto.navigation.buildPath();
+                    auto.target = new Pose2D(DistanceUnit.MM,1000, 0, AngleUnit.RADIANS, 0);
+                    auto.timeForTask = -1;
+                    auto.dfActive = new String[] { "timeToTask", "deadline" };
+                    LastState = State;
+                }
                 auto.drive();
             break;
 
-            case two:
+            /*case two:
                 //go to point b
                 auto.target = pointb;
                 auto.timeForTask = -1;
                 auto.dfActive = new String[] { "timeToTask", "deadline" };
                 auto.drive();
-            break;
+            break;*/
 
 //            case two:
 //                // shoot

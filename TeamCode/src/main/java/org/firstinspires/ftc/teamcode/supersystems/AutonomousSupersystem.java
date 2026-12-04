@@ -4,7 +4,10 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.teamcode.framework.Supersystem;
+import org.firstinspires.ftc.teamcode.opmode.Autonymous;
+import org.firstinspires.ftc.teamcode.robot.Constants;
 import org.firstinspires.ftc.teamcode.robot.RobotContext;
+import org.firstinspires.ftc.teamcode.subsystems.AutoDriveSubsystem;
 
 /**
  * Autonomous convenience layer. The opmode owns the step switch and decides
@@ -13,16 +16,19 @@ import org.firstinspires.ftc.teamcode.robot.RobotContext;
 public final class AutonomousSupersystem implements Supersystem {
 
     private RobotContext robot;
-
     public AutonomousSupersystem(RobotContext robotcontext){
         robot = robotcontext;
     }
     public Pose2D target;
     public double timeForTask;
     public String[] dfActive = new String[] {};
+    public enum Decisions {
+        nothing,
+        next,
+        abortToPark
+    }
     public final DecisionFactors decisionFactors = new DecisionFactors();
-
-    public void makeDecisions() {
+    public Decisions makeDecisions() {
         // 1. Default values for data gathered by active factors
         boolean isCompleted = false;
         boolean isTimedOut = false;
@@ -44,6 +50,8 @@ public final class AutonomousSupersystem implements Supersystem {
                     break;
             }
         }
+
+        return Decisions.nothing;
     }
 
     public static class DecisionFactors {
@@ -66,7 +74,7 @@ public final class AutonomousSupersystem implements Supersystem {
     }
 
     public void drive() {
-        robot.drive.driveWithHeading(robot.autonomous.fb, robot.autonomous.lr, robot.autonomous.r robot.position);
+        robot.drive.driveWithHeading(robot.autodrive.fb, robot.autodrive.lr, robot.autodrive.r, /*TODO: fix me */robot.position.getHeading());
     }
     public final Navigation navigation = new Navigation();
     public class Navigation {
@@ -74,6 +82,13 @@ public final class AutonomousSupersystem implements Supersystem {
             // where am i supposed to go to shoot?
             Pose2D output = new Pose2D(DistanceUnit.MM, 12.0, -24.0, AngleUnit.RADIANS, 1);
             return output;
+        }
+        public void buildPath() {
+            AutoDriveSubsystem.Point start = new AutoDriveSubsystem.Point(robot.position.x, robot.position.y);
+            AutoDriveSubsystem.Point end = new AutoDriveSubsystem.Point(target.getX(DistanceUnit.MM), target.getY(DistanceUnit.MM));
+            AutoDriveSubsystem.Point control1 = end;
+            AutoDriveSubsystem.Point control2 = end;
+            robot.autodrive.followPath(new AutoDriveSubsystem.Path(start, control1, control2, end), Constants.Drive.MOTION_PROFILE, target.getHeading(AngleUnit.RADIANS));
         }
     }
 

@@ -30,7 +30,7 @@ public final class RobotContext {
     public final PositionSubsystem position;
     public final ShooterSubsystem shooter;
     public final IntakeSubsystem intake;
-    public final AutoDriveSubsystem autonomous;
+    public final AutoDriveSubsystem autodrive;
     public final TurretSubsystem turret;
     public final List<Supersystem> supersystems;
 
@@ -41,7 +41,7 @@ public final class RobotContext {
         this.position = builder.position;
         this.shooter = builder.shooter;
         this.intake = builder.intake;
-        this.autonomous = builder.autodrive;
+        this.autodrive = builder.autodrive;
         this.turret = builder.turret;
         this.supersystems = new ArrayList<>(builder.supersystems);
         this.subsystems.add(telemetrySubsystem);
@@ -86,7 +86,7 @@ public final class RobotContext {
     public ShooterSubsystem shooter() { return shooter; }
     public IntakeSubsystem intake() { return intake; }
     public TurretSubsystem turret() { return turret; }
-    public AutoDriveSubsystem autonomous() { return autonomous; }
+    public AutoDriveSubsystem autonomous() { return autodrive; }
     public List<Supersystem> supersystems() {
         return new ArrayList<>(supersystems);
     }

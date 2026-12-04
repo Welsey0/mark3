@@ -3,6 +3,8 @@ package org.firstinspires.ftc.teamcode.robot;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 
+import org.firstinspires.ftc.teamcode.subsystems.AutoDriveSubsystem;
+
 /**
  * Central repository for all robot constants.
  * <p>
@@ -33,6 +35,7 @@ public final class Constants {
         public static final boolean BACK_LEFT_REVERSED = false;
         public static final boolean FRONT_RIGHT_REVERSED = true;
         public static final boolean BACK_RIGHT_REVERSED = true;
+        public static final AutoDriveSubsystem.MotionProfile MOTION_PROFILE = new AutoDriveSubsystem.MotionProfile(800,800);
     }
 
     public static final class Shooter {

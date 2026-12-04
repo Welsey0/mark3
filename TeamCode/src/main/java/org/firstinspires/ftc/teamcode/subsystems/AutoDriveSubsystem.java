@@ -67,10 +67,10 @@ public final class AutoDriveSubsystem implements Subsystem, TelemetrySource {
         }
     }
 
-    double fb;
-    double lr;
-    double r;
-    private double[] updatePath() {
+    public double fb;
+    public double lr;
+    public double r;
+    private void updatePath() {
         MotionProfile.State target = profile.calculate(path.length(), timer.seconds());
         double x = position.getX();
         double y = position.getY();
@@ -80,7 +80,7 @@ public final class AutoDriveSubsystem implements Subsystem, TelemetrySource {
             drive.stop();
             followingPath = false;
             complete = true;
-            return null;
+            return;
         }
         double parameter = path.parameterAt(target.position);
         Point targetPoint = path.positionAt(parameter);
@@ -93,7 +93,7 @@ public final class AutoDriveSubsystem implements Subsystem, TelemetrySource {
                 + yController.calculate(y, targetPoint.y));
         r = headingController.calculate(heading, heading + headingError);
 
-        return (new double[]{lr, fb, r});
+        return;
     }
 
     public boolean isFinished() {
