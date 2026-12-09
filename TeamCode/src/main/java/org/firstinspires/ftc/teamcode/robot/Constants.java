@@ -76,8 +76,8 @@ public final class Constants {
         );
 
         public static final String PINPOINT_NAME = "pinpoint";
-        public static final double PINPOINT_X_OFFSET = 0;
-        public static final double PINPOINT_Y_OFFSET = 0;
+        public static final double PINPOINT_X_OFFSET = 62.0469;
+        public static final double PINPOINT_Y_OFFSET = -157.9680;
         public static final GoBildaPinpointDriver.GoBildaOdometryPods PINPOINT_ENCODER_RESOLUTION = GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD;
         public static final GoBildaPinpointDriver.EncoderDirection PINPOINT_X_ENCODER_DIRECTION = GoBildaPinpointDriver.EncoderDirection.FORWARD;
         public static final GoBildaPinpointDriver.EncoderDirection PINPOINT_Y_ENCODER_DIRECTION = GoBildaPinpointDriver.EncoderDirection.FORWARD;
