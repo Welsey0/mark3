@@ -35,7 +35,7 @@ public final class Constants {
         public static final boolean BACK_LEFT_REVERSED = false;
         public static final boolean FRONT_RIGHT_REVERSED = true;
         public static final boolean BACK_RIGHT_REVERSED = true;
-        public static final AutoDriveSubsystem.MotionProfile MOTION_PROFILE = new AutoDriveSubsystem.MotionProfile(800,800);
+        public static final AutoDriveSubsystem.MotionProfile MOTION_PROFILE = new AutoDriveSubsystem.MotionProfile(800, 800);
     }
 
     public static final class Shooter {
@@ -62,8 +62,13 @@ public final class Constants {
         }
 
         public static final Configuration CONFIGURATION = Configuration.SERVO;
-        public static final String ROTATIONACTUATOR = "rotActuator";
+        public static final String[] MOTORS = new String[]{};
+        public static final boolean MOTOR_REVERSED = false;
+        public static final String[] ROTATIONACTUATORS = new String[]{"turRotL", "turRotR"};
         public static final boolean ROTATIONACTUATOR_REVERSED = false;
+        public static final String PRESET_SERVO = "";
+        public static final double PRESET_POLLEN_POS = 0.5;
+        public static final double PRESET_NECTAR_POS = 0.0;
         public static final boolean ZERO_POWER_BRAKE = false;
         public static final double POWER_SCALE = 1.0;
     }
@@ -84,9 +89,15 @@ public final class Constants {
     }
 
     public static final class Intake {
-        public static final String MOTOR = "intake";
-        public static final boolean MOTOR_REVERSED = true;
+        public enum Configuration {
+            MOTOR,
+            SERVO
+        }
+
+        public static final Configuration CONFIGURATION = Configuration.MOTOR;
+        public static final String[] ACTUATORS = new String[]{"intake"};
+        public static final boolean ACTUATOR_REVERSED = true;
         public static final boolean ZERO_POWER_BRAKE = false;
-        public static final double INTAKE_MOTOR_POWER = 1;
+        public static final double INTAKE_POWER = 1.0;
     }
 }

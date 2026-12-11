@@ -6,8 +6,8 @@ import org.firstinspires.ftc.teamcode.framework.RobotInitializationException;
 import org.firstinspires.ftc.teamcode.framework.Subsystem;
 import org.firstinspires.ftc.teamcode.framework.Supersystem;
 import org.firstinspires.ftc.teamcode.hardware.movement.DriveHardware;
+import org.firstinspires.ftc.teamcode.hardware.movement.IntakeHardware;
 import org.firstinspires.ftc.teamcode.hardware.movement.ShooterHardware;
-import org.firstinspires.ftc.teamcode.hardware.movement.SingleMotorIntakeHardware;
 import org.firstinspires.ftc.teamcode.hardware.movement.TurretHardware;
 import org.firstinspires.ftc.teamcode.hardware.sensors.IMUHardware;
 import org.firstinspires.ftc.teamcode.hardware.sensors.PinpointHardware;
@@ -81,12 +81,30 @@ public final class RobotContext {
         }
     }
 
-    public DriveSubsystem drive() { return drive; }
-    public PositionSubsystem position() { return position; }
-    public ShooterSubsystem shooter() { return shooter; }
-    public IntakeSubsystem intake() { return intake; }
-    public TurretSubsystem turret() { return turret; }
-    public AutoDriveSubsystem autonomous() { return autodrive; }
+    public DriveSubsystem drive() {
+        return drive;
+    }
+
+    public PositionSubsystem position() {
+        return position;
+    }
+
+    public ShooterSubsystem shooter() {
+        return shooter;
+    }
+
+    public IntakeSubsystem intake() {
+        return intake;
+    }
+
+    public TurretSubsystem turret() {
+        return turret;
+    }
+
+    public AutoDriveSubsystem autonomous() {
+        return autodrive;
+    }
+
     public List<Supersystem> supersystems() {
         return new ArrayList<>(supersystems);
     }
@@ -102,6 +120,7 @@ public final class RobotContext {
         private TurretSubsystem turret;
         private AutoDriveSubsystem autodrive;
         private final List<Supersystem> supersystems = new ArrayList<>();
+        private boolean includeAutonomousSupersystem = false;
 
         private Builder(HardwareMap hardwareMap, Telemetry telemetry) {
             if (hardwareMap == null) {
@@ -143,15 +162,6 @@ public final class RobotContext {
                     Constants.Shooter.BOTTOM);
         }
 
-        public Builder withIntake() {
-            requireUnset(intake, "IntakeSubsystem");
-            SingleMotorIntakeHardware smIntakeHardware = new SingleMotorIntakeHardware();
-            initialize("IntakeSubsystem", smIntakeHardware);
-            intake = new IntakeSubsystem(smIntakeHardware);
-            subsystems.add(intake);
-            return this;
-        }
-
         public Builder withShooter(
                 Constants.Shooter.Configuration configuration,
                 String primaryMotorName,
@@ -165,26 +175,60 @@ public final class RobotContext {
             return this;
         }
 
+        public Builder withIntake() {
+            return withIntake(
+                    Constants.Intake.CONFIGURATION,
+                    Constants.Intake.ACTUATORS);
+        }
+
+        public Builder withIntake(
+                Constants.Intake.Configuration configuration,
+                String[] actuatorNames) {
+            requireUnset(intake, "IntakeSubsystem");
+            IntakeHardware hardware = new IntakeHardware(configuration, actuatorNames);
+            initialize("IntakeSubsystem", hardware);
+            intake = new IntakeSubsystem(hardware);
+            telemetrySubsystem.addSource(intake);
+            subsystems.add(intake);
+            return this;
+        }
+
         public Builder withTurret() {
             return withTurret(
                     Constants.Turret.CONFIGURATION,
-                    Constants.Turret.ROTATIONACTUATOR);
+                    Constants.Turret.MOTORS,
+                    Constants.Turret.ROTATIONACTUATORS,
+                    Constants.Turret.PRESET_SERVO);
         }
 
         public Builder withTurret(
                 Constants.Turret.Configuration configuration,
-                String actuatorName) {
+                String[] motorNames,
+                String[] rotationActuators) {
+            return withTurret(configuration, motorNames, rotationActuators, null);
+        }
+
+        public Builder withTurret(
+                Constants.Turret.Configuration configuration,
+                String[] motorNames,
+                String[] rotationActuators,
+                String presetServoName) {
             requireUnset(turret, "TurretSubsystem");
-            TurretHardware hardware = new TurretHardware(configuration, actuatorName);
+            TurretHardware hardware = new TurretHardware(
+                    configuration, motorNames, rotationActuators, presetServoName);
             initialize("TurretSubsystem", hardware);
             turret = new TurretSubsystem(hardware);
+            telemetrySubsystem.addSource(turret);
             subsystems.add(turret);
             return this;
         }
 
         public Builder withAutonomousSupersystem() {
             requireDependency(autodrive, "AutonomousSupersystem", "AutoDriveSubsystem");
-            supersystems.add(new AutonomousSupersystem(robot));
+            if (includeAutonomousSupersystem) {
+                throw new RobotInitializationException("AutonomousSupersystem", "selected more than once");
+            }
+            includeAutonomousSupersystem = true;
             return this;
         }
 
@@ -211,7 +255,11 @@ public final class RobotContext {
                 throw new RobotInitializationException(
                         "RobotContext", "no subsystems were selected for this opmode");
             }
-            return new RobotContext(this);
+            RobotContext context = new RobotContext(this);
+            if (includeAutonomousSupersystem) {
+                context.supersystems.add(new AutonomousSupersystem(context));
+            }
+            return context;
         }
 
         private <T> T initialize(String name, T hardware) {
