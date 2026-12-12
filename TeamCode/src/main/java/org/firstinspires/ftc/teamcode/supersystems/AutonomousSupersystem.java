@@ -92,12 +92,8 @@ public final class AutonomousSupersystem implements Supersystem {
         }
     }
 
-    public void stopAll() {
-        robot.stop();
-    }
-
     @Override
     public void stop() {
-        stopAll();
+        robot.stop();
     }
 }
