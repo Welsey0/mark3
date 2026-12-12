@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.opmode;
 
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -14,7 +15,7 @@ import org.firstinspires.ftc.teamcode.supersystems.AutonomousSupersystem;
  * Demonstration OpMode implementing basic mecanum drive.
  */
 
-@TeleOp(name = "laith boutta lock in")
+@Autonomous(name = "laith boutta lock in")
 public class Autonymous extends OpMode {
     private RobotContext robot;
     public enum AutoState {
@@ -35,7 +36,7 @@ public class Autonymous extends OpMode {
         robot = RobotContext.builder(hardwareMap, telemetry)
                 .withDrive()
                 .withPosition(true, true)
-                //.withShooter()
+                .withShooter()
                 .withAutoDrive()
                 .build();
         robot.init();

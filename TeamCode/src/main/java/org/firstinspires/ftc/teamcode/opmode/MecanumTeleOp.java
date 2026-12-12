@@ -90,6 +90,8 @@ public class MecanumTeleOp extends OpMode {
                 robot.turret.stop();
             }
 
+            robot.turret.rotate(Constants.Turret.DEFAULT_ROTATION);
+
             robot.drive().driveWithHeading(
                     dx * Constants.Drive.TELEOP_POWER_SCALE,
                     dy * Constants.Drive.TELEOP_POWER_SCALE,

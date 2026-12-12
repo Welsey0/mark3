@@ -1,6 +1,6 @@
 package org.firstinspires.ftc.teamcode.robot;
 
-import com.bylazar.configurables.annotations.Configurable;
+import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.hardware.PIDCoefficients;
@@ -12,11 +12,11 @@ import org.firstinspires.ftc.teamcode.subsystems.AutoDriveSubsystem;
  * Keep robot configuration in one place so tuning and maintenance are easy.
  * If a value changes on the robot, this is the place to update it.
  */
-@Configurable
+@Config
 public final class Constants {
     private Constants() {}
 
-    @Configurable
+    @Config
     public static class Drive {
         public static String FRONT_LEFT = "FL";
         public static String BACK_LEFT = "BL";
@@ -40,7 +40,7 @@ public final class Constants {
         public static boolean BACK_RIGHT_REVERSED = true;
         public static AutoDriveSubsystem.MotionProfile MOTION_PROFILE = new AutoDriveSubsystem.MotionProfile(800, 800);
     }
-    @Configurable
+    @Config
     public static class Shooter {
         public enum Configuration {
             SINGLE_WHEEL,
@@ -57,7 +57,7 @@ public final class Constants {
         public static double INPUT_SIGN = 1.0;
         public static double POWER_SCALE = 1.0;
     }
-    @Configurable
+    @Config
     public static class Turret {
         public enum Configuration {
             MOTOR,
@@ -71,12 +71,12 @@ public final class Constants {
         public static String PRESET_SERVO = "turretPreset";
 
         public static boolean MOTOR_REVERSED = true;
-        public static boolean ROTATIONACTUATOR_REVERSED = false;
+        public static boolean[] ROTATIONACTUATOR_REVERSED = {false, true};
         public static boolean ZERO_POWER_BRAKE = false;
         public static double POWER_SCALE = 1.0;
 
-        public static double PRESET_POLLEN_POS = 0.2;
-        public static double PRESET_NECTAR_POS = 0.8;
+        public static double PRESET_POLLEN_POS = 0;
+        public static double PRESET_NECTAR_POS = 1;
 
         public static double kP = 0.002;
         public static double kI = 0.0;
@@ -86,8 +86,9 @@ public final class Constants {
         public static double TICKS_PER_REV = 28.0;
         public static double VELOCITY_TOLERANCE_RPM = 50.0;
         public static double MAX_SHOOTER_RPM = 6000.0;
+        public static double DEFAULT_ROTATION = 0;
     }
-    @Configurable
+    @Config
     public static class Sensors {
 
         public final static String TURRET_CAMERA_NAME = "limelight";
@@ -105,7 +106,7 @@ public final class Constants {
         public static GoBildaPinpointDriver.EncoderDirection PINPOINT_X_ENCODER_DIRECTION = GoBildaPinpointDriver.EncoderDirection.FORWARD;
         public static GoBildaPinpointDriver.EncoderDirection PINPOINT_Y_ENCODER_DIRECTION = GoBildaPinpointDriver.EncoderDirection.FORWARD;
     }
-    @Configurable
+    @Config
     public static class Intake {
         public enum Configuration {
             MOTOR,
@@ -118,7 +119,7 @@ public final class Constants {
         public static boolean ZERO_POWER_BRAKE = false;
         public static double INTAKE_POWER = 1.0;
     }
-    @Configurable
+    @Config
     public static class Kicker {
         public enum Configuration {
             MOTOR,

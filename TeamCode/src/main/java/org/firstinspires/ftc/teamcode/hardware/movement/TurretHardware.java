@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.hardware.movement;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 import java.util.ArrayList;
@@ -16,6 +17,11 @@ public class TurretHardware implements Hardware {
     private final List<DcMotorEx> rotationMotors = new ArrayList<>();
     private final List<Servo> rotationServos = new ArrayList<>();
     private final List<CRServo> rotationCRServos = new ArrayList<>();
+
+    // Software-tracked reversal flags for reliable servo inversion
+    private final List<Boolean> rotationServoReversed = new ArrayList<>();
+    private final List<Boolean> rotationCRServoReversed = new ArrayList<>();
+
     private Servo presetServo;
 
     private final Constants.Turret.Configuration configuration;
@@ -65,6 +71,8 @@ public class TurretHardware implements Hardware {
         rotationMotors.clear();
         rotationServos.clear();
         rotationCRServos.clear();
+        rotationServoReversed.clear();
+        rotationCRServoReversed.clear();
         presetServo = null;
 
         try {
@@ -85,11 +93,15 @@ public class TurretHardware implements Hardware {
                 shooterMotors.add(motor);
             }
 
-            for (String actuator : rotationActuators) {
+            for (int i = 0; i < rotationActuators.length; i++) {
+                String actuator = rotationActuators[i];
+                boolean isReversed = i < Constants.Turret.ROTATIONACTUATOR_REVERSED.length
+                        && Constants.Turret.ROTATIONACTUATOR_REVERSED[i];
+
                 if (configuration == Constants.Turret.Configuration.MOTOR) {
                     DcMotorEx rotationMotor = hardwareMap.get(DcMotorEx.class, actuator);
                     rotationMotor.setDirection(
-                            Constants.Turret.ROTATIONACTUATOR_REVERSED
+                            isReversed
                                     ? DcMotor.Direction.REVERSE
                                     : DcMotor.Direction.FORWARD
                     );
@@ -103,25 +115,22 @@ public class TurretHardware implements Hardware {
                     rotationMotors.add(rotationMotor);
                 } else if (configuration == Constants.Turret.Configuration.CRSERVO) {
                     CRServo crServo = hardwareMap.get(CRServo.class, actuator);
-                    crServo.setDirection(
-                            Constants.Turret.ROTATIONACTUATOR_REVERSED
-                                    ? CRServo.Direction.REVERSE
-                                    : CRServo.Direction.FORWARD
-                    );
+                    // Force FORWARD in hardware; invert in setRotationPower()
+                    crServo.setDirection(DcMotorSimple.Direction.FORWARD);
                     rotationCRServos.add(crServo);
+                    rotationCRServoReversed.add(isReversed);
                 } else {
                     Servo rotationServo = hardwareMap.get(Servo.class, actuator);
-                    rotationServo.setDirection(
-                            Constants.Turret.ROTATIONACTUATOR_REVERSED
-                                    ? Servo.Direction.REVERSE
-                                    : Servo.Direction.FORWARD
-                    );
+                    // Force FORWARD in hardware; invert in setRotationPower()
+                    rotationServo.setDirection(Servo.Direction.FORWARD);
                     rotationServos.add(rotationServo);
+                    rotationServoReversed.add(isReversed);
                 }
             }
 
             if (presetServoName != null && !presetServoName.isEmpty()) {
                 presetServo = hardwareMap.get(Servo.class, presetServoName);
+                presetServo.setDirection(Servo.Direction.FORWARD);
             }
         } catch (RuntimeException exception) {
             throw new RobotInitializationException(
@@ -183,34 +192,40 @@ public class TurretHardware implements Hardware {
         } else if (configuration == Constants.Turret.Configuration.CRSERVO) {
             double clamped = Math.max(-1.0, Math.min(1.0, value));
             double scaledPower = clamped * Constants.Turret.POWER_SCALE;
-            for (CRServo crServo : rotationCRServos) {
-                crServo.setPower(scaledPower);
+            for (int i = 0; i < rotationCRServos.size(); i++) {
+                double power = rotationCRServoReversed.get(i) ? -scaledPower : scaledPower;
+                rotationCRServos.get(i).setPower(power);
             }
         } else {
             double clampedPosition = Math.max(0.0, Math.min(1.0, value));
-            for (Servo servo : rotationServos) {
-                servo.setPosition(clampedPosition);
+            for (int i = 0; i < rotationServos.size(); i++) {
+                double position = rotationServoReversed.get(i) ? (1.0 - clampedPosition) : clampedPosition;
+                rotationServos.get(i).setPosition(position);
             }
         }
     }
 
     /**
-     * Set the position of the optional preset servo.
-     * @param position target servo position in the range [0, 1]
+     * Set the target position for the preset servo (matches TurretSubsystem.setMode).
+     * @param position target position in the range [0, 1]
      */
     public void setPresetPosition(double position) {
         if (presetServo != null) {
-            double clampedPosition = Math.max(0.0, Math.min(1.0, position));
-            presetServo.setPosition(clampedPosition);
+            double clamped = Math.max(0.0, Math.min(1.0, position));
+            // Change to Constants.Turret.PRESET_SERVO_REVERSED if you add that constant
+            boolean isReversed = false;
+            presetServo.setPosition(isReversed ? (1.0 - clamped) : clamped);
         }
     }
 
-    @Override
+    /**
+     * Stop all shooter and rotation actuators.
+     */
     public void stop() {
-        setPower(0);
+        setPower(0.0);
         if (configuration == Constants.Turret.Configuration.MOTOR
                 || configuration == Constants.Turret.Configuration.CRSERVO) {
-            setRotationPower(0);
+            setRotationPower(0.0);
         }
     }
 }
