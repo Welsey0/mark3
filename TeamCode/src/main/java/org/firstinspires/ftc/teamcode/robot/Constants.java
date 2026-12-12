@@ -31,9 +31,9 @@ public final class Constants {
         public static final boolean FIELD_CENTRIC_ENABLED = false;
         public static final double HEADING_OFFSET_RADIANS = 0.0;
         public static final boolean ZERO_POWER_BRAKE = true;
-        public static final boolean FRONT_LEFT_REVERSED = false;
-        public static final boolean BACK_LEFT_REVERSED = false;
-        public static final boolean FRONT_RIGHT_REVERSED = true;
+        public static final boolean FRONT_LEFT_REVERSED = true;
+        public static final boolean BACK_LEFT_REVERSED = true;
+        public static final boolean FRONT_RIGHT_REVERSED = false;
         public static final boolean BACK_RIGHT_REVERSED = true;
         public static final AutoDriveSubsystem.MotionProfile MOTION_PROFILE = new AutoDriveSubsystem.MotionProfile(800, 800);
     }
@@ -95,8 +95,8 @@ public final class Constants {
         }
 
         public static final Configuration CONFIGURATION = Configuration.MOTOR;
-        public static final String[] ACTUATORS = new String[]{"intake"};
-        public static final boolean ACTUATOR_REVERSED = true;
+        public static final String[] ACTUATORS = new String[]{"intake1", "intake2"};
+        public static final boolean ACTUATOR_REVERSED = false;
         public static final boolean ZERO_POWER_BRAKE = false;
         public static final double INTAKE_POWER = 1.0;
     }

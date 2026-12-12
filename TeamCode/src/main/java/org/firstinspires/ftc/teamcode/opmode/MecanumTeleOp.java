@@ -5,6 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import org.firstinspires.ftc.teamcode.framework.input.GamepadInput;
 import org.firstinspires.ftc.teamcode.robot.Constants;
 import org.firstinspires.ftc.teamcode.robot.RobotContext;
+import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 
 /**
  * Demonstration OpMode implementing basic mecanum drive.
@@ -30,11 +31,12 @@ public class MecanumTeleOp extends OpMode {
         robot = RobotContext.builder(hardwareMap, telemetry)
                 .withDrive()
                 .withPosition(true, false)
-                .withShooter()
                 .withIntake()
                 .build();
         robot.init();
     }
+
+    boolean on = false;
 
     @Override
     public void loop() {
@@ -47,7 +49,13 @@ public class MecanumTeleOp extends OpMode {
             boolean slowModeActive = slowMode.active(gamepad1);
 
             if (gamepad1.bWasReleased()) {
-                robot.intake().toggleIntake();
+                if(!on) {
+                    robot.intake().setMode(IntakeSubsystem.IntakeMode.FORWARD);
+                    on = true;
+                } else {
+                    robot.intake().setMode(IntakeSubsystem.IntakeMode.OFF);
+                    on = false;
+                }
             }
 
             robot.drive().driveWithHeading(
@@ -57,9 +65,6 @@ public class MecanumTeleOp extends OpMode {
                     Constants.Drive.FIELD_CENTRIC_ENABLED ? robot.position().getHeading() : 0,
                     slowModeActive
             );
-            robot.shooter().setPower(
-                    top * Constants.Shooter.POWER_SCALE,
-                    bottom * Constants.Shooter.POWER_SCALE);
             robot.periodic();
         }
     }
