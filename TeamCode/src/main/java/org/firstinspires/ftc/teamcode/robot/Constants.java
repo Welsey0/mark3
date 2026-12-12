@@ -86,7 +86,7 @@ public final class Constants {
         public static double TICKS_PER_REV = 28.0;
         public static double VELOCITY_TOLERANCE_RPM = 50.0;
         public static double MAX_SHOOTER_RPM = 6000.0;
-        public static double DEFAULT_ROTATION = 0;
+        public static double DEFAULT_ROTATION = 0.2;
     }
     @Config
     public static class Sensors {

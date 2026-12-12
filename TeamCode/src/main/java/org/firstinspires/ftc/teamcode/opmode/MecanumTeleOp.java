@@ -21,12 +21,12 @@ public class MecanumTeleOp extends OpMode {
             GamepadInput.StickAxis.LEFT_Y);
     private final GamepadInput.AnalogBinding turn = GamepadInput.axis(
             GamepadInput.StickAxis.RIGHT_X);
-    private final GamepadInput.AnalogBinding shooterTop = GamepadInput.trigger(
-            GamepadInput.Trigger.RIGHT);
-    private final GamepadInput.AnalogBinding shooterBottom = GamepadInput.trigger(
-            GamepadInput.Trigger.LEFT);
     private final GamepadInput.ActionBinding slowMode = GamepadInput.hold(
             GamepadInput.Button.LEFT_BUMPER);
+
+    private boolean intakeOn = false;
+    private boolean isNectarMode = false;
+    private boolean flywheelOn = false;
 
     @Override
     public void init() {
@@ -40,57 +40,52 @@ public class MecanumTeleOp extends OpMode {
         robot.init();
     }
 
-    boolean on = false;
-    boolean on2 = false;
-    boolean on3 = false;
-
     @Override
     public void loop() {
         if (robot != null) {
             double dx = applyDeadband(strafe.value(gamepad1) * Constants.Drive.STRAFE_INPUT_SIGN);
             double dy = applyDeadband(forward.value(gamepad1) * Constants.Drive.FORWARD_INPUT_SIGN);
             double rx = applyDeadband(turn.value(gamepad1) * Constants.Drive.TURN_INPUT_SIGN);
-            double top = shooterTop.value(gamepad1) * Constants.Shooter.INPUT_SIGN;
-            double bottom = shooterBottom.value(gamepad1) * Constants.Shooter.INPUT_SIGN;
             boolean slowModeActive = slowMode.active(gamepad1);
 
+            // Toggle intake state with B
             if (gamepad1.bWasReleased()) {
-                if(!on) {
-                    robot.intake().setMode(IntakeSubsystem.IntakeMode.FORWARD);
-                    on = true;
-                } else {
-                    robot.intake().setMode(IntakeSubsystem.IntakeMode.OFF);
-                    on = false;
-                }
+                intakeOn = !intakeOn;
             }
 
-            if (gamepad1.xWasReleased()) {
-                if(!on2) {
-                    robot.kicker().setMode(KickerSubsystem.KickerMode.FORWARD);
-                    on2 = true;
-                } else {
-                    robot.kicker().setMode(KickerSubsystem.KickerMode.OFF);
-                    on2 = false;
-                }
-            }
-
-            if (gamepad1.yWasReleased()) {
-                if(!on3) {
-                    robot.turret.setMode(TurretSubsystem.TurretMode.NECTAR);
-                    on3 = true;
-                } else {
-                    robot.turret.setMode(TurretSubsystem.TurretMode.POLLEN);
-                    on3 = false;
-                }
-            }
-
-            if (gamepad1.a) {
-                robot.turret.setTargetRPM(3000);
+            // Right bumper overrides intake to run backward
+            if (gamepad1.right_bumper) {
+                robot.intake().setMode(IntakeSubsystem.IntakeMode.BACKWARD);
+            } else if (intakeOn) {
+                robot.intake().setMode(IntakeSubsystem.IntakeMode.FORWARD);
             } else {
-                robot.turret.stop();
+                robot.intake().setMode(IntakeSubsystem.IntakeMode.OFF);
             }
 
-            robot.turret.rotate(Constants.Turret.DEFAULT_ROTATION);
+            // Kicker runs forward on X, backward when intaking, otherwise off
+            if (gamepad1.x) {
+                robot.kicker().setMode(KickerSubsystem.KickerMode.FORWARD);
+            } else if (intakeOn && !gamepad1.right_bumper) {
+                robot.kicker().setMode(KickerSubsystem.KickerMode.BACKWARD);
+            } else {
+                robot.kicker().setMode(KickerSubsystem.KickerMode.OFF);
+            }
+
+            // Toggle turret mode with Y
+            if (gamepad1.yWasReleased()) {
+                isNectarMode = !isNectarMode;
+                robot.turret().setMode(isNectarMode
+                        ? TurretSubsystem.TurretMode.NECTAR
+                        : TurretSubsystem.TurretMode.POLLEN);
+            }
+
+            // Toggle flywheel RPM with A
+            if (gamepad1.aWasReleased()) {
+                flywheelOn = !flywheelOn;
+                robot.turret().setTargetRPM(flywheelOn ? 3000 : 0);
+            }
+
+            robot.turret().rotate(Constants.Turret.DEFAULT_ROTATION);
 
             robot.drive().driveWithHeading(
                     dx * Constants.Drive.TELEOP_POWER_SCALE,
