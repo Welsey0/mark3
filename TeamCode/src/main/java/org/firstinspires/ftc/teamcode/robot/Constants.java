@@ -74,9 +74,12 @@ public final class Constants {
     }
 
     public static final class Sensors {
+
+        public final static String TURRET_CAMERA_NAME = "limelight";
+        public final static int TURRET_POLL_RATE = 100;
         public static final String IMU_NAME = "imu";
         public static final RevHubOrientationOnRobot HUB_ORIENTATION = new RevHubOrientationOnRobot(
-                RevHubOrientationOnRobot.LogoFacingDirection.LEFT,
+                RevHubOrientationOnRobot.LogoFacingDirection.RIGHT,
                 RevHubOrientationOnRobot.UsbFacingDirection.UP
         );
 

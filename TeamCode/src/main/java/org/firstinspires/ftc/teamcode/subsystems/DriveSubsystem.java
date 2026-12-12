@@ -17,47 +17,51 @@ public class DriveSubsystem implements Subsystem, TelemetrySource {
 
 	private final DriveHardware hardware;
 
+	// Motor power tracking for telemetry
+	private double frontLeftPower;
+	private double frontRightPower;
+	private double backLeftPower;
+	private double backRightPower;
+
+	// Autonomous state tracking (optional, kept from your original code)
+	private boolean complete = false;
+	private String error = null;
+
 	public DriveSubsystem(DriveHardware hardware) {
 		if (hardware == null) {
 			throw new RobotInitializationException("DriveSubsystem", "DriveHardware is null");
 		}
 		this.hardware = hardware;
 	}
-	private boolean complete;
-	private String error;
+
 	@Override
 	public void addTelemetry(Telemetry telemetry) {
-        telemetry.addData("Autonomous state", error != null ? "ERROR" : complete ? "COMPLETE" : "RUNNING");
-		if (error != null) telemetry.addData("Autonomous error", error);
-		telemetry.addData("m1", m1);
-		telemetry.addData("m2", m2);
-		telemetry.addData("m3", m3);
-		telemetry.addData("m4", m4);
+		telemetry.addData("Drive State", error != null ? "ERROR" : complete ? "COMPLETE" : "RUNNING");
+		if (error != null) {
+			telemetry.addData("Drive Error", error);
+		}
+		telemetry.addData("Front Left (m1)", "%.2f", frontLeftPower);
+		telemetry.addData("Front Right (m2)", "%.2f", frontRightPower);
+		telemetry.addData("Back Left (m3)", "%.2f", backLeftPower);
+		telemetry.addData("Back Right (m4)", "%.2f", backRightPower);
 	}
 
 	/**
 	 * Drive with explicit heading compensation (field-centric when heading != 0).
 	 *
-	 * @param dx strafe command (+ right), from left stick x
-	 * @param dy forward command (+ forward), from -left stick y
-	 * @param rx rotation command (+ clockwise), from right stick x
-	 * @param headingRadians current robot heading in radians
-	 *
-	 * Values expected in -1..1 range. Will be clipped automatically.
+	 * @param dx             strafe command (+ right), from left stick x
+	 * @param dy             forward command (+ forward), from -left stick y
+	 * @param rx             rotation command (+ clockwise), from right stick x
+	 * @param headingRadians current robot heading in radians (CCW positive)
 	 */
-	double m1;
-	double m2;
-	double m3;
-	double m4;
 	public void driveWithHeading(double dx, double dy, double rx, double headingRadians) {
 		double[] powers = calculateWheelPowers(dx, dy, rx, headingRadians);
-		m1 = powers[0];
-		m2 = powers[1];
-		m3 = powers[2];
-		m4 = powers[3];
-		if (hardware != null) {
-			hardware.setMotorPowers(powers[0], powers[1], powers[2], powers[3]);
-		}
+		frontLeftPower = powers[0];
+		frontRightPower = powers[1];
+		backLeftPower = powers[2];
+		backRightPower = powers[3];
+
+		hardware.setMotorPowers(frontLeftPower, frontRightPower, backLeftPower, backRightPower);
 	}
 
 	/**
@@ -80,8 +84,10 @@ public class DriveSubsystem implements Subsystem, TelemetrySource {
 		double correctedHeading = headingRadians + Constants.Drive.HEADING_OFFSET_RADIANS;
 		double cos = Math.cos(correctedHeading);
 		double sin = Math.sin(correctedHeading);
+
+		// Standard 2D rotation matrix (assumes CCW-positive heading from IMU)
 		double x = dx * cos - dy * sin;
-		double y = dy * cos + dx * sin;
+		double y = dx * sin + dy * cos;
 
 		double denominator = Math.max(Math.abs(y) + Math.abs(x) + Math.abs(rx), 1.0);
 		double frontLeft = (y + x + rx) / denominator;
@@ -100,6 +106,19 @@ public class DriveSubsystem implements Subsystem, TelemetrySource {
 	}
 
 	public void stop() {
-		if (hardware != null) hardware.stop();
+		frontLeftPower = 0.0;
+		frontRightPower = 0.0;
+		backLeftPower = 0.0;
+		backRightPower = 0.0;
+		hardware.stop();
+	}
+
+	// Setters for autonomous state if used externally
+	public void setComplete(boolean complete) {
+		this.complete = complete;
+	}
+
+	public void setError(String error) {
+		this.error = error;
 	}
 }
