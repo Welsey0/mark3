@@ -1,8 +1,9 @@
 package org.firstinspires.ftc.teamcode.robot;
 
+import com.bylazar.configurables.annotations.Configurable;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
-
+import com.qualcomm.robotcore.hardware.PIDCoefficients;
 import org.firstinspires.ftc.teamcode.subsystems.AutoDriveSubsystem;
 
 /**
@@ -11,9 +12,11 @@ import org.firstinspires.ftc.teamcode.subsystems.AutoDriveSubsystem;
  * Keep robot configuration in one place so tuning and maintenance are easy.
  * If a value changes on the robot, this is the place to update it.
  */
+@Configurable
 public final class Constants {
     private Constants() {}
 
+    @Configurable
     public static final class Drive {
         public static final String FRONT_LEFT = "FL";
         public static final String BACK_LEFT = "BL";
@@ -37,7 +40,7 @@ public final class Constants {
         public static final boolean BACK_RIGHT_REVERSED = true;
         public static final AutoDriveSubsystem.MotionProfile MOTION_PROFILE = new AutoDriveSubsystem.MotionProfile(800, 800);
     }
-
+    @Configurable
     public static final class Shooter {
         public enum Configuration {
             SINGLE_WHEEL,
@@ -54,25 +57,37 @@ public final class Constants {
         public static final double INPUT_SIGN = 1.0;
         public static final double POWER_SCALE = 1.0;
     }
-
-    public static final class Turret {
+    @Configurable
+    public static class Turret {
         public enum Configuration {
             MOTOR,
-            SERVO
+            SERVO,
+            CRSERVO
         }
 
-        public static final Configuration CONFIGURATION = Configuration.SERVO;
-        public static final String[] MOTORS = new String[]{};
+        public static final Configuration CONFIGURATION = Configuration.CRSERVO;
+        public static final String[] MOTORS = {"shooter"};
+        public static final String[] ROTATIONACTUATORS = {"turretRotationLeft", "turretRotationRight"};
+        public static final String PRESET_SERVO = "turretPreset";
+
         public static final boolean MOTOR_REVERSED = false;
-        public static final String[] ROTATIONACTUATORS = new String[]{"turRotL", "turRotR"};
         public static final boolean ROTATIONACTUATOR_REVERSED = false;
-        public static final String PRESET_SERVO = "";
-        public static final double PRESET_POLLEN_POS = 0.5;
-        public static final double PRESET_NECTAR_POS = 0.0;
         public static final boolean ZERO_POWER_BRAKE = false;
         public static final double POWER_SCALE = 1.0;
-    }
 
+        public static final double PRESET_POLLEN_POS = 0.2;
+        public static final double PRESET_NECTAR_POS = 0.8;
+
+        public static double kP = 0.002;
+        public static double kI = 0.0;
+        public static double kD = 0.0001;
+        public static double kF = 0.00035;
+
+        public static double TICKS_PER_REV = 28.0;
+        public static double VELOCITY_TOLERANCE_RPM = 50.0;
+        public static double MAX_SHOOTER_RPM = 6000.0;
+    }
+    @Configurable
     public static final class Sensors {
         public static final String IMU_NAME = "imu";
         public static final RevHubOrientationOnRobot HUB_ORIENTATION = new RevHubOrientationOnRobot(
@@ -87,7 +102,7 @@ public final class Constants {
         public static final GoBildaPinpointDriver.EncoderDirection PINPOINT_X_ENCODER_DIRECTION = GoBildaPinpointDriver.EncoderDirection.FORWARD;
         public static final GoBildaPinpointDriver.EncoderDirection PINPOINT_Y_ENCODER_DIRECTION = GoBildaPinpointDriver.EncoderDirection.FORWARD;
     }
-
+    @Configurable
     public static final class Intake {
         public enum Configuration {
             MOTOR,

@@ -1,6 +1,8 @@
 package org.firstinspires.ftc.teamcode.hardware.movement;
 
+import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 import java.util.ArrayList;
@@ -10,9 +12,10 @@ import org.firstinspires.ftc.teamcode.framework.RobotInitializationException;
 import org.firstinspires.ftc.teamcode.robot.Constants;
 
 public class TurretHardware implements Hardware {
-    private final List<DcMotor> motors = new ArrayList<>();
+    private final List<DcMotorEx> shooterMotors = new ArrayList<>();
     private final List<DcMotor> rotationMotors = new ArrayList<>();
     private final List<Servo> rotationServos = new ArrayList<>();
+    private final List<CRServo> rotationCRServos = new ArrayList<>();
     private Servo presetServo;
 
     private final Constants.Turret.Configuration configuration;
@@ -54,14 +57,15 @@ public class TurretHardware implements Hardware {
 
     @Override
     public void init(HardwareMap hardwareMap) {
-        motors.clear();
+        shooterMotors.clear();
         rotationMotors.clear();
         rotationServos.clear();
+        rotationCRServos.clear();
         presetServo = null;
 
         try {
             for (String motorName : motorNames) {
-                DcMotor motor = hardwareMap.dcMotor.get(motorName);
+                DcMotorEx motor = hardwareMap.get(DcMotorEx.class, motorName);
                 motor.setDirection(
                         Constants.Turret.MOTOR_REVERSED
                                 ? DcMotor.Direction.REVERSE
@@ -72,7 +76,9 @@ public class TurretHardware implements Hardware {
                                 ? DcMotor.ZeroPowerBehavior.BRAKE
                                 : DcMotor.ZeroPowerBehavior.FLOAT
                 );
-                motors.add(motor);
+                motor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+                motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+                shooterMotors.add(motor);
             }
 
             for (String actuator : rotationActuators) {
@@ -89,6 +95,14 @@ public class TurretHardware implements Hardware {
                                     : DcMotor.ZeroPowerBehavior.FLOAT
                     );
                     rotationMotors.add(rotationMotor);
+                } else if (configuration == Constants.Turret.Configuration.CRSERVO) {
+                    CRServo crServo = hardwareMap.crservo.get(actuator);
+                    crServo.setDirection(
+                            Constants.Turret.ROTATIONACTUATOR_REVERSED
+                                    ? CRServo.Direction.REVERSE
+                                    : CRServo.Direction.FORWARD
+                    );
+                    rotationCRServos.add(crServo);
                 } else {
                     Servo rotationServo = hardwareMap.servo.get(actuator);
                     if (Constants.Turret.ROTATIONACTUATOR_REVERSED) {
@@ -110,25 +124,53 @@ public class TurretHardware implements Hardware {
     }
 
     /**
-     * Set the power of the main turret motors.
+     * Set the power of the shooter motors.
      * @param power the power to set, in the range [-1, 1]
      */
     public void setPower(double power) {
         double scaledPower = power * Constants.Turret.POWER_SCALE;
-        for (DcMotor motor : motors) {
+        for (DcMotorEx motor : shooterMotors) {
             motor.setPower(scaledPower);
         }
     }
 
     /**
-     * Set the power or position of the turret rotation actuators.
-     * @param value power [-1, 1] for motors, or position [0, 1] for standard servos
+     * Get the average velocity of the shooter motors in ticks per second.
+     * @return average velocity in ticks/sec
+     */
+    public double getShooterVelocityTicksPerSec() {
+        if (shooterMotors.isEmpty()) {
+            return 0.0;
+        }
+        double sum = 0.0;
+        for (DcMotorEx motor : shooterMotors) {
+            sum += motor.getVelocity();
+        }
+        return sum / shooterMotors.size();
+    }
+
+    /**
+     * Get the average velocity of the shooter motors in RPM.
+     * @return average velocity in RPM
+     */
+    public double getShooterRPM() {
+        return (getShooterVelocityTicksPerSec() / Constants.Turret.TICKS_PER_REV) * 60.0;
+    }
+
+    /**
+     * Set the power or position of the turret rotation actuators (open-loop).
+     * @param value power [-1, 1] for motors/CRServos, or position [0, 1] for standard servos
      */
     public void setRotationPower(double value) {
         if (configuration == Constants.Turret.Configuration.MOTOR) {
             double scaledPower = value * Constants.Turret.POWER_SCALE;
             for (DcMotor motor : rotationMotors) {
                 motor.setPower(scaledPower);
+            }
+        } else if (configuration == Constants.Turret.Configuration.CRSERVO) {
+            double scaledPower = value * Constants.Turret.POWER_SCALE;
+            for (CRServo crServo : rotationCRServos) {
+                crServo.setPower(scaledPower);
             }
         } else {
             for (Servo servo : rotationServos) {
@@ -150,7 +192,8 @@ public class TurretHardware implements Hardware {
     @Override
     public void stop() {
         setPower(0);
-        if (configuration == Constants.Turret.Configuration.MOTOR) {
+        if (configuration == Constants.Turret.Configuration.MOTOR
+                || configuration == Constants.Turret.Configuration.CRSERVO) {
             setRotationPower(0);
         }
     }

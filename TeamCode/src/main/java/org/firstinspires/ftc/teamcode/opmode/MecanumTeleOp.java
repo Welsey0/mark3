@@ -32,6 +32,7 @@ public class MecanumTeleOp extends OpMode {
                 .withDrive()
                 .withPosition(true, false)
                 .withIntake()
+//                .withTurret()
                 .build();
         robot.init();
     }
@@ -57,6 +58,11 @@ public class MecanumTeleOp extends OpMode {
                     on = false;
                 }
             }
+//            if (gamepad1.a) {
+//                robot.turret.setTargetRPM(3000);
+//            } else {
+//                robot.turret.setTargetRPM(0);
+//            }
 
             robot.drive().driveWithHeading(
                     dx * Constants.Drive.TELEOP_POWER_SCALE,
