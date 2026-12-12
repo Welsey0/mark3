@@ -85,15 +85,15 @@ public class DriveSubsystem implements Subsystem, TelemetrySource {
 		double cos = Math.cos(correctedHeading);
 		double sin = Math.sin(correctedHeading);
 
-		// Standard 2D rotation matrix (assumes CCW-positive heading from IMU)
-		double x = dx * cos - dy * sin;
-		double y = dx * sin + dy * cos;
+		// Rotate field vector by -heading into robot frame (CCW-positive heading)
+		double x = dx * cos + dy * sin;
+		double y = -dx * sin + dy * cos;
 
 		double denominator = Math.max(Math.abs(y) + Math.abs(x) + Math.abs(rx), 1.0);
-		double frontLeft = (y + x + rx) / denominator;
-		double frontRight = (y + x - rx) / denominator;
-		double backLeft = (y - x + rx) / denominator;
-		double backRight = (y - x - rx) / denominator;
+		double frontLeft = (y - x + rx) / denominator;
+		double frontRight = (y - x - rx) / denominator;
+		double backLeft = (y + x + rx) / denominator;
+		double backRight = (y + x - rx) / denominator;
 
 		return new double[]{frontLeft, frontRight, backLeft, backRight};
 	}

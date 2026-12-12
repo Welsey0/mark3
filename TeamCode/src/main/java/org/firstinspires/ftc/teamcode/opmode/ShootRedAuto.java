@@ -12,7 +12,7 @@ import org.firstinspires.ftc.teamcode.subsystems.KickerSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.TurretSubsystem;
 import org.firstinspires.ftc.teamcode.supersystems.AutonomousSupersystem;
 
-@Autonomous(name = "laith boutta lock in")
+@Autonomous(name = "welsey boutta lock in")
 public class ShootRedAuto extends OpMode {
     private RobotContext robot;
     private AutonomousSupersystem auto;

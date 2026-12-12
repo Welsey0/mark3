@@ -85,9 +85,9 @@ public final class AutonomousSupersystem implements Supersystem {
     public void drive() {
         if (robot != null && robot.drive != null && robot.autodrive != null && robot.position != null) {
             robot.drive.driveWithHeading(
+                    -robot.autodrive.lr,
                     robot.autodrive.fb,
-                    robot.autodrive.lr,
-                    robot.autodrive.r,
+                    -robot.autodrive.r,
                     robot.position.getHeading()
             );
         }
