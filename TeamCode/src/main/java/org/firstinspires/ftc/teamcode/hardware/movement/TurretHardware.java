@@ -13,7 +13,7 @@ import org.firstinspires.ftc.teamcode.robot.Constants;
 
 public class TurretHardware implements Hardware {
     private final List<DcMotorEx> shooterMotors = new ArrayList<>();
-    private final List<DcMotor> rotationMotors = new ArrayList<>();
+    private final List<DcMotorEx> rotationMotors = new ArrayList<>();
     private final List<Servo> rotationServos = new ArrayList<>();
     private final List<CRServo> rotationCRServos = new ArrayList<>();
     private Servo presetServo;
@@ -50,13 +50,17 @@ public class TurretHardware implements Hardware {
         }
 
         this.configuration = configuration;
-        this.motorNames = motorNames;
-        this.rotationActuators = rotationActuators;
+        this.motorNames = motorNames.clone();
+        this.rotationActuators = rotationActuators.clone();
         this.presetServoName = presetServoName;
     }
 
     @Override
     public void init(HardwareMap hardwareMap) {
+        if (hardwareMap == null) {
+            throw new IllegalArgumentException("hardwareMap cannot be null");
+        }
+
         shooterMotors.clear();
         rotationMotors.clear();
         rotationServos.clear();
@@ -83,7 +87,7 @@ public class TurretHardware implements Hardware {
 
             for (String actuator : rotationActuators) {
                 if (configuration == Constants.Turret.Configuration.MOTOR) {
-                    DcMotor rotationMotor = hardwareMap.dcMotor.get(actuator);
+                    DcMotorEx rotationMotor = hardwareMap.get(DcMotorEx.class, actuator);
                     rotationMotor.setDirection(
                             Constants.Turret.ROTATIONACTUATOR_REVERSED
                                     ? DcMotor.Direction.REVERSE
@@ -94,9 +98,11 @@ public class TurretHardware implements Hardware {
                                     ? DcMotor.ZeroPowerBehavior.BRAKE
                                     : DcMotor.ZeroPowerBehavior.FLOAT
                     );
+                    rotationMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+                    rotationMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
                     rotationMotors.add(rotationMotor);
                 } else if (configuration == Constants.Turret.Configuration.CRSERVO) {
-                    CRServo crServo = hardwareMap.crservo.get(actuator);
+                    CRServo crServo = hardwareMap.get(CRServo.class, actuator);
                     crServo.setDirection(
                             Constants.Turret.ROTATIONACTUATOR_REVERSED
                                     ? CRServo.Direction.REVERSE
@@ -104,16 +110,18 @@ public class TurretHardware implements Hardware {
                     );
                     rotationCRServos.add(crServo);
                 } else {
-                    Servo rotationServo = hardwareMap.servo.get(actuator);
-                    if (Constants.Turret.ROTATIONACTUATOR_REVERSED) {
-                        rotationServo.setDirection(Servo.Direction.REVERSE);
-                    }
+                    Servo rotationServo = hardwareMap.get(Servo.class, actuator);
+                    rotationServo.setDirection(
+                            Constants.Turret.ROTATIONACTUATOR_REVERSED
+                                    ? Servo.Direction.REVERSE
+                                    : Servo.Direction.FORWARD
+                    );
                     rotationServos.add(rotationServo);
                 }
             }
 
             if (presetServoName != null && !presetServoName.isEmpty()) {
-                presetServo = hardwareMap.servo.get(presetServoName);
+                presetServo = hardwareMap.get(Servo.class, presetServoName);
             }
         } catch (RuntimeException exception) {
             throw new RobotInitializationException(
@@ -128,7 +136,8 @@ public class TurretHardware implements Hardware {
      * @param power the power to set, in the range [-1, 1]
      */
     public void setPower(double power) {
-        double scaledPower = power * Constants.Turret.POWER_SCALE;
+        double clamped = Math.max(-1.0, Math.min(1.0, power));
+        double scaledPower = clamped * Constants.Turret.POWER_SCALE;
         for (DcMotorEx motor : shooterMotors) {
             motor.setPower(scaledPower);
         }
@@ -154,6 +163,9 @@ public class TurretHardware implements Hardware {
      * @return average velocity in RPM
      */
     public double getShooterRPM() {
+        if (Constants.Turret.TICKS_PER_REV <= 0) {
+            return 0.0;
+        }
         return (getShooterVelocityTicksPerSec() / Constants.Turret.TICKS_PER_REV) * 60.0;
     }
 
@@ -163,18 +175,21 @@ public class TurretHardware implements Hardware {
      */
     public void setRotationPower(double value) {
         if (configuration == Constants.Turret.Configuration.MOTOR) {
-            double scaledPower = value * Constants.Turret.POWER_SCALE;
-            for (DcMotor motor : rotationMotors) {
+            double clamped = Math.max(-1.0, Math.min(1.0, value));
+            double scaledPower = clamped * Constants.Turret.POWER_SCALE;
+            for (DcMotorEx motor : rotationMotors) {
                 motor.setPower(scaledPower);
             }
         } else if (configuration == Constants.Turret.Configuration.CRSERVO) {
-            double scaledPower = value * Constants.Turret.POWER_SCALE;
+            double clamped = Math.max(-1.0, Math.min(1.0, value));
+            double scaledPower = clamped * Constants.Turret.POWER_SCALE;
             for (CRServo crServo : rotationCRServos) {
                 crServo.setPower(scaledPower);
             }
         } else {
+            double clampedPosition = Math.max(0.0, Math.min(1.0, value));
             for (Servo servo : rotationServos) {
-                servo.setPosition(value);
+                servo.setPosition(clampedPosition);
             }
         }
     }
@@ -185,7 +200,8 @@ public class TurretHardware implements Hardware {
      */
     public void setPresetPosition(double position) {
         if (presetServo != null) {
-            presetServo.setPosition(position);
+            double clampedPosition = Math.max(0.0, Math.min(1.0, position));
+            presetServo.setPosition(clampedPosition);
         }
     }
 
