@@ -21,6 +21,8 @@ import org.firstinspires.ftc.teamcode.subsystems.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.TelemetrySubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.TurretSubsystem;
 import org.firstinspires.ftc.teamcode.supersystems.AutonomousSupersystem;
+import org.firstinspires.ftc.teamcode.hardware.movement.KickerHardware;
+import org.firstinspires.ftc.teamcode.subsystems.KickerSubsystem;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -35,6 +37,7 @@ public final class RobotContext {
     public final AutoDriveSubsystem autodrive;
     public final TurretSubsystem turret;
     public final LimelightSubsystem limelight;
+    public final KickerSubsystem kicker;
     public final List<Supersystem> supersystems;
 
     private RobotContext(Builder builder) {
@@ -47,6 +50,7 @@ public final class RobotContext {
         this.autodrive = builder.autodrive;
         this.turret = builder.turret;
         this.limelight = builder.limelight;
+        this.kicker = builder.kicker;
         this.supersystems = new ArrayList<>(builder.supersystems);
         this.subsystems.add(telemetrySubsystem);
     }
@@ -111,6 +115,8 @@ public final class RobotContext {
 
     public LimelightSubsystem limelight() { return limelight; }
 
+    public KickerSubsystem kicker() { return kicker; }
+
     public List<Supersystem> supersystems() {
         return new ArrayList<>(supersystems);
     }
@@ -126,6 +132,7 @@ public final class RobotContext {
         private TurretSubsystem turret;
         private LimelightSubsystem limelight;
         private AutoDriveSubsystem autodrive;
+        private KickerSubsystem kicker;
         private final List<Supersystem> supersystems = new ArrayList<>();
         private boolean includeAutonomousSupersystem = false;
 
@@ -199,6 +206,25 @@ public final class RobotContext {
             subsystems.add(intake);
             return this;
         }
+
+        public Builder withKicker() {
+            return withKicker(
+                    Constants.Kicker.CONFIGURATION,
+                    Constants.Kicker.ACTUATORS);
+        }
+
+        public Builder withKicker(
+                Constants.Kicker.Configuration configuration,
+                String[] actuatorNames) {
+            requireUnset(kicker, "KickerSubsystem");
+            KickerHardware hardware = new KickerHardware(configuration, actuatorNames);
+            initialize("KickerSubsystem", hardware);
+            kicker = new KickerSubsystem(hardware);
+            telemetrySubsystem.addSource(kicker);
+            subsystems.add(kicker);
+            return this;
+        }
+
 
         public Builder withTurret() {
             return withTurret(

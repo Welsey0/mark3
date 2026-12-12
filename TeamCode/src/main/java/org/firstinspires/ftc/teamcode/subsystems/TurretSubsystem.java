@@ -126,6 +126,11 @@ public class TurretSubsystem implements Subsystem, TelemetrySource {
         }
     }
 
+    @Override
+    public void periodic() {
+        update();
+    }
+
     public TurretMode getMode() {
         return currentMode;
     }
