@@ -28,9 +28,9 @@ public class ShootRedAuto extends OpMode {
     public AutoState state = AutoState.DRIVE_TO_SHOOT;
     private AutoState lastState = null;
 
-    private final Pose2D SHOOT_POS = new Pose2D(DistanceUnit.MM, 1000, 0, AngleUnit.RADIANS, 0);
-    private final Pose2D SECOND_POS = new Pose2D(DistanceUnit.MM, 1500, 500, AngleUnit.RADIANS, 0);
-    private static final double KICKER_RUN_TIME = 1.5; // seconds
+    private final Pose2D SHOOT_POS = new Pose2D(DistanceUnit.MM, 500, 0, AngleUnit.RADIANS, 0);
+    private final Pose2D SECOND_POS = new Pose2D(DistanceUnit.MM, 250, 1500, AngleUnit.RADIANS, 0);
+    private static final double KICKER_RUN_TIME = 8; // seconds
 
     private void advanceState() {
         switch (state) {
@@ -114,6 +114,7 @@ public class ShootRedAuto extends OpMode {
 
             case KICK_AND_SHOOT:
                 if (enteringState) {
+                    robot.intake.setMode(IntakeSubsystem.IntakeMode.FORWARD);
                     robot.kicker.setMode(KickerSubsystem.KickerMode.FORWARD);
                     auto.timeForTask = KICKER_RUN_TIME; // run kicker for set time
                     auto.dfActive = new String[] { "timeToTask", "deadline" };
