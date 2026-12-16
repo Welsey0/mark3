@@ -106,8 +106,8 @@ public final class AutonomousSupersystem implements Supersystem {
             }
             AutoDriveSubsystem.Point start = new AutoDriveSubsystem.Point(robot.position.getX(), robot.position.getY());
             AutoDriveSubsystem.Point end = new AutoDriveSubsystem.Point(target.getX(DistanceUnit.MM), target.getY(DistanceUnit.MM));
-            AutoDriveSubsystem.Point control1 = new AutoDriveSubsystem.Point(target.getX(DistanceUnit.MM)/3,target.getY(DistanceUnit.MM)/3);
-            AutoDriveSubsystem.Point control2 = new AutoDriveSubsystem.Point(target.getX(DistanceUnit.MM)*2/3,target.getY(DistanceUnit.MM)*2/3);
+            AutoDriveSubsystem.Point control1 = new AutoDriveSubsystem.Point(start.x+(end.x-start.x)/3,start.y+(end.y-start.y)/3);
+            AutoDriveSubsystem.Point control2 = new AutoDriveSubsystem.Point(start.x+(end.x-start.x)*2/3,start.y+(end.y-start.y)*2/3);
             robot.autodrive.followPath(
                     new AutoDriveSubsystem.Path(start, control1, control2, end),
                     Constants.Drive.MOTION_PROFILE,

@@ -16,8 +16,18 @@ import java.lang.reflect.Array;
 
 // Built on TheGodObject by casperwz
 
+    //TODO: fix horizontal pid in hold mode
 public final class AutoDriveSubsystem implements Subsystem, TelemetrySource {
+    public enum pathState {
+        followingPath,
+        idle,
+        holding
+    }
     private static final double FEED_FORWARD = 0.0007;
+    private static final double HOLD_TOL_MM  = 10.0;
+    private static final double HOLD_TOL_RAD = Math.toRadians(1.5);
+    private static final double HOLD_MIN     = 0.06;
+    private static final double HOLD_MAX     = 0.5;
     private final DriveSubsystem drive;
     private final PositionSubsystem position;
     private final PIDController xController = new PIDController(0.005, 0, 0.001);
@@ -27,9 +37,12 @@ public final class AutoDriveSubsystem implements Subsystem, TelemetrySource {
     private Path path;
     private MotionProfile profile;
     private double targetHeading;
-    private boolean followingPath;
-    private boolean complete;
+    private pathState pathstate = pathState.idle;
+    private boolean complete = false;
     private String error;
+    //hi welsey
+    private double holdX = 0;
+    private double holdY = 0;
 
     public AutoDriveSubsystem(DriveSubsystem drive, PositionSubsystem position) {
         if (drive == null || position == null) {
@@ -52,18 +65,32 @@ public final class AutoDriveSubsystem implements Subsystem, TelemetrySource {
         yController.reset();
         headingController.reset();
         timer.reset();
-        followingPath = true;
         complete = false;
+        pathstate = pathState.followingPath;
         error = null;
+    }
+
+    public void holdPose(double x, double y, double headingRad) {
+        holdX = x;
+        holdY = y;
+        targetHeading = headingRad;
+        xController.reset();
+        yController.reset();
+        headingController.reset();
+        pathstate = pathState.holding;
     }
 
     @Override
     public void periodic() {
-        if (error != null || complete) {
+        if (error != null || pathstate == pathState.idle) {
+            fb = lr = r = 0;
             return;
         }
-        if (followingPath) {
+        if (pathstate == pathState.followingPath) {
             updatePath();
+        }
+        if (pathstate == pathState.holding) {
+            updateHold();
         }
     }
 
@@ -77,9 +104,8 @@ public final class AutoDriveSubsystem implements Subsystem, TelemetrySource {
         double heading = position.getHeading();
         Point endpoint = path.positionAt(1.0);
         if (target.velocity == 0 && Math.hypot(endpoint.x - x, endpoint.y - y) < 50.0) {
-            drive.stop();
-            followingPath = false;
             complete = true;
+            holdPose(endpoint.x, endpoint.y, targetHeading);
             return;
         }
         double parameter = path.parameterAt(target.position);
@@ -96,9 +122,38 @@ public final class AutoDriveSubsystem implements Subsystem, TelemetrySource {
         return;
     }
 
-    public boolean isFinished() {
-        return complete || error != null;
+    private void updateHold() {
+        double x = position.getX();
+        double y = position.getY();
+        double heading = position.getHeading();
+
+        if (Math.hypot(holdX - x, holdY - y) < HOLD_TOL_MM) {
+            fb = lr = 0;
+            xController.reset();
+            yController.reset();
+        } else {
+            fb = xController.calculate(x, holdX);
+            lr = yController.calculate(y, holdY);
+            double mag = Math.hypot(fb, lr);
+            if (mag > 1e-6) {
+                double scale = clamp(mag, HOLD_MIN, HOLD_MAX) / mag;
+                fb *= scale;
+                lr *= scale;
+            }
+        }
+
+        double headingError = wrap(targetHeading - heading);
+        if (Math.abs(headingError) < HOLD_TOL_RAD) {
+            r = 0;
+            headingController.reset();
+        } else {
+            r = headingController.calculate(heading, heading + headingError);
+            r = Math.copySign(clamp(Math.abs(r), HOLD_MIN, HOLD_MAX), r);
+        }
     }
+
+    public boolean isFinished() { return complete || error != null; }
+    public boolean isHolding()  { return pathstate == pathState.holding; }
 
     public boolean hasFailed() {
         return error != null;
@@ -110,13 +165,15 @@ public final class AutoDriveSubsystem implements Subsystem, TelemetrySource {
 
     public void fail(String message) {
         error = message == null ? "unknown autonomous error" : message;
-        followingPath = false;
+        pathstate = pathState.idle;
+        fb = lr = r = 0;
         drive.stop();
     }
 
     @Override
     public void stop() {
-        followingPath = false;
+        pathstate = pathState.idle;
+        fb = lr = r = 0;
         drive.stop();
     }
 
@@ -133,6 +190,10 @@ public final class AutoDriveSubsystem implements Subsystem, TelemetrySource {
         while (angle > Math.PI) angle -= 2.0 * Math.PI;
         while (angle <= -Math.PI) angle += 2.0 * Math.PI;
         return angle;
+    }
+
+    private static double clamp(double v, double lo, double hi) {
+        return Math.max(lo, Math.min(v, hi));
     }
 
     public static final class Point {

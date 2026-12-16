@@ -66,21 +66,28 @@ public class Autonymous extends OpMode {
                     auto.dfActive = new String[] { "completed", "deadline" };
                     auto.navigation.buildPath();
                 }
-                auto.drive();
                 break;
 
             case DONE:
                 if (enteringState) {
-                    robot.drive.stop();
                     auto.dfActive = new String[] {};
                 }
                 break;
         }
 
+        auto.drive();
+
         // Evaluate active decision factors and transition if ready
         handleDecision(auto.makeDecisions());
 
         telemetry.addData("State", state);
+    }
+
+    @Override
+    public void start() {
+        if (robot != null && robot.position != null) {
+            robot.position.resetPose();
+        }
     }
 
     @Override

@@ -31,7 +31,7 @@ public final class Constants {
         public static double FORWARD_INPUT_SIGN = -1.0;
         public static double STRAFE_INPUT_SIGN = 1.0;
         public static double TURN_INPUT_SIGN = 1.0;
-        public static boolean FIELD_CENTRIC_ENABLED = false;
+        public static boolean FIELD_CENTRIC_ENABLED = true;
         public static double HEADING_OFFSET_RADIANS = 0.0;
         public static boolean ZERO_POWER_BRAKE = true;
         public static boolean FRONT_LEFT_REVERSED = true;

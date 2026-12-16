@@ -99,12 +99,10 @@ public class ShootRedAuto extends OpMode {
                     auto.dfActive = new String[] { "completed", "deadline" };
                     auto.navigation.buildPath();
                 }
-                auto.drive();
                 break;
 
             case SPIN_UP_SHOOTER:
                 if (enteringState) {
-                    robot.drive.stop();
                     robot.turret.setTargetRPM(3000);
                     robot.turret.setMode(TurretSubsystem.TurretMode.POLLEN);
                     auto.timeForTask = 1.0; // wait 1 second
@@ -131,12 +129,11 @@ public class ShootRedAuto extends OpMode {
                     auto.dfActive = new String[] { "completed", "deadline" };
                     auto.navigation.buildPath();
                 }
-                auto.drive();
                 break;
 
             case DONE:
                 if (enteringState) {
-                    robot.drive.stop();
+                    robot.autodrive.stop();
                     robot.intake.setMode(IntakeSubsystem.IntakeMode.OFF);
                     robot.turret.setTargetRPM(0);
                     robot.kicker.setMode(KickerSubsystem.KickerMode.OFF);
@@ -145,10 +142,19 @@ public class ShootRedAuto extends OpMode {
                 break;
         }
 
+        auto.drive();
+
         // Evaluate active decision factors and transition if ready
         handleDecision(auto.makeDecisions());
 
         telemetry.addData("State", state);
+    }
+
+    @Override
+    public void start() {
+        if (robot != null && robot.position != null) {
+            robot.position.resetPose();
+        }
     }
 
     @Override

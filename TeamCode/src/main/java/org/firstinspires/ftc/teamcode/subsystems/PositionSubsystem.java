@@ -27,7 +27,7 @@ public class PositionSubsystem implements Subsystem, TelemetrySource {
         double iHeading = imuHardware == null ? 0.0 : imuHardware.getHeading();
         GoBildaPinpointDriver pinpoint =
                 pinpointHardware == null ? null : pinpointHardware.pinpoint;
-        double pHeading = pinpointHardware == null ? 0.0 : pinpointHardware.getHeading();
+        double pHeading = pose == null ? 0.0 : pose.getHeading(org.firstinspires.ftc.robotcore.external.navigation.AngleUnit.RADIANS);
         if (imu != null && pinpoint != null) {
             return pHeading;
         }
@@ -38,14 +38,23 @@ public class PositionSubsystem implements Subsystem, TelemetrySource {
     public double y = 0;
     public Pose2D pose = null;
 
-    public double getX() {
+    @Override
+    public void periodic() {
         pose = pinpointHardware == null ? null : pinpointHardware.getPosition();
+    }
+
+    public void resetPose() {
+        if (pinpointHardware != null && pinpointHardware.pinpoint != null) {
+            pinpointHardware.pinpoint.setPosition(new Pose2D(org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit.MM, 0, 0, org.firstinspires.ftc.robotcore.external.navigation.AngleUnit.RADIANS, 0));
+        }
+    }
+
+    public double getX() {
         x=pose == null ? 0.0 : pose.getX(org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit.MM);
         return x;
     }
 
     public double getY() {
-        pose = pinpointHardware == null ? null : pinpointHardware.getPosition();
         y = pose == null ? 0.0 : pose.getY(org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit.MM);
         return y;
     }
