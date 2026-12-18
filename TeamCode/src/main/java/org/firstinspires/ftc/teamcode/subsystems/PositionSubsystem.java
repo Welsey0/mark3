@@ -61,8 +61,8 @@ public class PositionSubsystem implements Subsystem, TelemetrySource {
 
     @Override
     public void addTelemetry(Telemetry telemetry) {
-        telemetry.addData("x", x);
-        telemetry.addData("y", y);
+        telemetry.addData("x", getX());
+        telemetry.addData("y", getY());
         telemetry.addData("pose", pose);
     }
 }
